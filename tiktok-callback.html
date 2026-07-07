@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returning to CreatorLoop…</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; display: flex; min-height: 90vh;
+         align-items: center; justify-content: center; text-align: center; color: #1a1a1a; padding: 20px; }
+  a { color: #0b57d0; font-weight: 600; }
+</style>
+</head>
+<body>
+<div>
+  <h2>Returning to CreatorLoop…</h2>
+  <p id="msg">Finishing your TikTok login.</p>
+  <p><a id="link" href="#" style="display:none">Tap here if nothing happens</a></p>
+</div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var code = p.get("code");
+  var state = p.get("state") || "";
+  var target = null;
+  try {
+    var b64 = state.replace(/-/g, "+").replace(/_/g, "/");
+    b64 += "===".slice(0, (4 - (b64.length % 4)) % 4);
+    target = JSON.parse(atob(b64)).r;
+  } catch (e) {}
+  var allowed = target && (/^exp:\/\//.test(target) || /^creatorloop:\/\//.test(target) ||
+                /^https?:\/\/localhost/.test(target) || /^https?:\/\/127\./.test(target));
+  if (code && allowed) {
+    var sep = target.indexOf("?") === -1 ? "?" : "&";
+    var dest = target + sep + "code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
+    var a = document.getElementById("link");
+    a.href = dest;
+    a.style.display = "inline";
+    location.replace(dest);
+  } else {
+    document.getElementById("msg").textContent =
+      "Login didn't complete (missing code or unknown app). Close this tab and try again.";
+  }
+})();
+</script>
+</body>
+</html>
